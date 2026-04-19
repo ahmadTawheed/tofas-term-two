@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>منصة المهندس أحمد | Eng. Ahmed Platform</title>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+
+<!-- Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+<!-- Animate.css -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+<style>
+  :root {
+    --primary: #0f4c81;
+    --primary-light: #1a6bb5;
+    --accent: #f59e0b;
+    --accent-dark: #d97706;
+    --bg-dark: #060d1a;
+    --bg-card: rgba(15,76,129,0.13);
+    --bg-glass: rgba(255,255,255,0.05);
+    --text-main: #e8f0fe;
+    --text-muted: #8eafd4;
+    --border: rgba(255,255,255,0.1);
+    --success: #10b981;
+    --danger: #ef4444;
+    --shadow: 0 8px 40px rgba(0,0,0,0.5);
+    --radius: 18px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg-dark);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ============ BACKGROUND ============ */
+  .bg-layer {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(15,76,129,0.35) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 80% 90%, rgba(245,158,11,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 100% 80% at 50% 50%, #060d1a 60%, #0a1628 100%);
+  }
+
+  .stars {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+      radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 70%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 60% 15%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 80% 50%, rgba(255,255,255,0.2) 0%, transparent 100%),
+      radial-gradient(1px 1px at 45% 85%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 10%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 5% 60%, rgba(255,255,255,0.25) 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 75%, rgba(255,255,255,0.35) 0%, transparent 100%);
+  }
+
+  /* ============ LANG TOGGLE ============ */
+  .lang-toggle {
+    position: fixed; top: 18px; left: 18px; z-index: 1000;
+  }
+  html[dir="ltr"] .lang-toggle { left: auto; right: 18px; }
+
+  .lang-btn {
+    background: var(--bg-glass);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+    color: var(--text-main);
+    padding: 8px 18px;
+    border-radius: 50px;
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.3s;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .lang-btn:hover { background: rgba(255,255,255,0.1); border-color: var(--accent); color: var(--accent); }
+
+  /* ============ LOGIN PAGE ============ */
+  #login-page {
+    position: relative; z-index: 10;
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+  }
+
+  .login-box {
+    background: rgba(10,22,45,0.85);
+    backdrop-filter: blur(24px);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    padding: 48px 44px;
+    width: 100%;
+    max-width: 460px;
+    box-shadow: var(--shadow), 0 0 0 1px rgba(15,76,129,0.2);
+    animation: fadeInUp 0.7s ease both;
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .login-logo {
+    text-align: center; margin-bottom: 28px;
+  }
+  .login-logo .icon-wrap {
+    width: 72px; height: 72px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    border-radius: 20px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 2rem;
+    margin-bottom: 14px;
+    box-shadow: 0 8px 24px rgba(15,76,129,0.5);
+    animation: pulse-glow 3s ease-in-out infinite;
+  }
+  @keyframes pulse-glow {
+    0%,100% { box-shadow: 0 8px 24px rgba(15,76,129,0.5); }
+    50%      { box-shadow: 0 8px 40px rgba(15,76,129,0.85); }
+  }
+  .login-logo h1 { font-size: 1.45rem; font-weight: 900; color: var(--text-main); }
+  .login-logo p  { font-size: 0.82rem; color: var(--text-muted); margin-top: 4px; }
+
+  /* Notice */
+  .notice-box {
+    background: rgba(245,158,11,0.1);
+    border: 1px solid rgba(245,158,11,0.35);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 24px;
+    font-size: 0.875rem;
+    color: #fcd34d;
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .notice-box i { margin-top: 2px; flex-shrink: 0; }
+
+  .wa-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: #25D366;
+    color: #fff;
+    text-decoration: none;
+    padding: 7px 16px;
+    border-radius: 50px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-top: 8px;
+    transition: all 0.3s;
+  }
+  .wa-btn:hover { background: #1ebe5a; transform: scale(1.04); }
+
+  /* Form */
+  .form-group { margin-bottom: 20px; }
+  .form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .input-wrap {
+    position: relative;
+  }
+  .input-wrap i.icon-left {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    right: 14px; color: var(--text-muted); font-size: 0.95rem;
+    pointer-events: none;
+  }
+  html[dir="ltr"] .input-wrap i.icon-left { right: auto; left: 14px; }
+
+  .input-wrap input {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 44px 13px 44px;
+    color: var(--text-main);
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: all 0.3s;
+  }
+  .input-wrap input:focus {
+    border-color: var(--primary-light);
+    background: rgba(15,76,129,0.12);
+    box-shadow: 0 0 0 3px rgba(15,76,129,0.2);
+  }
+  .toggle-pw {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    left: 14px; cursor: pointer; color: var(--text-muted);
+    font-size: 0.95rem; transition: color 0.2s;
+  }
+  html[dir="ltr"] .toggle-pw { left: auto; right: 14px; }
+  .toggle-pw:hover { color: var(--accent); }
+
+  .login-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 4px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    box-shadow: 0 4px 20px rgba(15,76,129,0.4);
+  }
+  .login-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(15,76,129,0.6); }
+  .login-btn:active { transform: translateY(0); }
+
+  .error-msg {
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 10px;
+    padding: 10px 14px;
+    color: #fca5a5;
+    font-size: 0.85rem;
+    margin-top: 12px;
+    display: none;
+    animation: shake 0.4s ease;
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%,60%  { transform: translateX(-6px); }
+    40%,80%  { transform: translateX(6px); }
+  }
+
+  /* Social links */
+  .social-links {
+    display: flex; justify-content: center; gap: 12px;
+    margin-top: 28px; padding-top: 22px;
+    border-top: 1px solid var(--border);
+  }
+  .social-link {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: all 0.3s;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  .social-link:hover { transform: translateY(-3px) scale(1.1); color: #fff; }
+  .social-link.fb:hover { background: #1877f2; border-color: #1877f2; }
+  .social-link.yt:hover { background: #ff0000; border-color: #ff0000; }
+  .social-link.ig:hover { background: linear-gradient(135deg,#833ab4,#fd1d1d,#f77737); border-color: #fd1d1d; }
+  .social-link.tg:hover { background: #0088cc; border-color: #0088cc; }
+  .social-link.wa:hover { background: #25D366; border-color: #25D366; }
+
+  /* ============ MAIN PAGE ============ */
+  #main-page { display: none; position: relative; z-index: 10; min-height: 100vh; }
+
+  /* Header */
+  .header {
+    background: rgba(6,13,26,0.8);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-brand {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .brand-icon {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    box-shadow: 0 4px 12px rgba(15,76,129,0.4);
+  }
+  .brand-name { font-size: 1rem; font-weight: 900; line-height: 1.2; }
+  .brand-name span { display: block; font-size: 0.75rem; font-weight: 400; color: var(--text-muted); }
+
+  .header-actions { display: flex; align-items: center; gap: 12px; }
+  .logout-btn {
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.3);
+    color: #fca5a5;
+    padding: 8px 18px;
+    border-radius: 50px;
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    transition: all 0.3s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .logout-btn:hover { background: rgba(239,68,68,0.2); color: #fff; }
+
+  /* Welcome banner */
+  .welcome-banner {
+    padding: 64px 32px 40px;
+    text-align: center;
+    animation: fadeInUp 0.6s ease both;
+  }
+  .welcome-banner .tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(245,158,11,0.12);
+    border: 1px solid rgba(245,158,11,0.3);
+    color: var(--accent);
+    padding: 6px 18px;
+    border-radius: 50px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    animation: bounce-in 0.8s ease both 0.2s;
+  }
+  @keyframes bounce-in {
+    0%   { opacity:0; transform: scale(0.7); }
+    70%  { transform: scale(1.08); }
+    100% { opacity:1; transform: scale(1); }
+  }
+  .welcome-banner h2 {
+    font-size: clamp(1.6rem, 4vw, 2.6rem);
+    font-weight: 900;
+    line-height: 1.3;
+    margin-bottom: 10px;
+  }
+  .welcome-banner h2 .accent { color: var(--accent); }
+  .welcome-banner p { color: var(--text-muted); font-size: 1rem; max-width: 500px; margin: 0 auto; }
+
+  /* Exams grid */
+  .exams-section {
+    padding: 0 32px 60px;
+  }
+  .section-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .exams-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .exam-card {
+    background: rgba(10,22,45,0.7);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    transition: all 0.35s ease;
+    animation: fadeInUp 0.6s ease both;
+    position: relative;
+    overflow: hidden;
+    cursor: default;
+  }
+
+  .exam-card:hover { transform: translateY(-6px); border-color: rgba(15,76,129,0.6); box-shadow: 0 16px 48px rgba(0,0,0,0.4), 0 0 0 1px rgba(15,76,129,0.3); }
+  .exam-card:hover::before { opacity: 1; }
+
+  .card-icon {
+    width: 56px; height: 56px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 18px;
+  }
+
+  .card-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text-main);
+  }
+  .card-time {
+    display: flex; align-items: center; gap: 6px;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .card-time i { color: var(--accent); }
+
+  .start-btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%;
+    padding: 11px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.3s;
+    color: #fff;
+  }
+  .start-btn:hover { transform: scale(1.03); }
+
+  /* Color variants */
+  .color-blue  { background: linear-gradient(135deg,#0f4c81,#1a6bb5); }
+  .color-teal  { background: linear-gradient(135deg,#0d7377,#14a085); }
+  .color-amber { background: linear-gradient(135deg,#b45309,#d97706); }
+  .color-rose  { background: linear-gradient(135deg,#9f1239,#e11d48); }
+  .color-violet{ background: linear-gradient(135deg,#5b21b6,#7c3aed); }
+  .color-green { background: linear-gradient(135deg,#064e3b,#059669); }
+
+  .icon-blue  { background: rgba(15,76,129,0.2); color: #60a5fa; }
+  .icon-teal  { background: rgba(13,115,119,0.2); color: #2dd4bf; }
+  .icon-amber { background: rgba(180,83,9,0.2);  color: #fbbf24; }
+  .icon-rose  { background: rgba(159,18,57,0.2); color: #fb7185; }
+  .icon-violet{ background: rgba(91,33,182,0.2); color: #a78bfa; }
+  .icon-green { background: rgba(6,78,59,0.2);   color: #34d399; }
+
+  /* Footer */
+  footer {
+    background: rgba(6,13,26,0.9);
+    border-top: 1px solid var(--border);
+    text-align: center;
+    padding: 24px;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .login-box { padding: 32px 22px; }
+    .header { padding: 14px 18px; }
+    .welcome-banner { padding: 40px 18px 28px; }
+    .exams-section { padding: 0 18px 40px; }
+    .exams-grid { grid-template-columns: 1fr; }
+  }
+
+  /* LTR overrides */
+  html[dir="ltr"] body { font-family: 'DM Sans', sans-serif; }
+  html[dir="ltr"] .notice-box,
+  html[dir="ltr"] .login-btn,
+  html[dir="ltr"] .input-wrap input,
+  html[dir="ltr"] .form-group label,
+  html[dir="ltr"] .wa-btn,
+  html[dir="ltr"] .logout-btn,
+  html[dir="ltr"] .start-btn,
+  html[dir="ltr"] .lang-btn,
+  html[dir="ltr"] .card-title,
+  html[dir="ltr"] .welcome-banner h2,
+  html[dir="ltr"] .welcome-banner p { font-family: 'DM Sans', sans-serif; }
+  html[dir="ltr"] .login-logo h1 { font-family: 'DM Sans', sans-serif; font-weight: 700; letter-spacing: -0.5px; }
+
+  /* Loader */
+  .page-loader {
+    position: fixed; inset: 0; z-index: 9999;
+    background: var(--bg-dark);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 16px;
+    transition: opacity 0.5s, visibility 0.5s;
+  }
+  .page-loader.hide { opacity: 0; visibility: hidden; }
+  .loader-ring {
+    width: 52px; height: 52px;
+    border: 3px solid rgba(255,255,255,0.08);
+    border-top-color: var(--primary-light);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loader-text { color: var(--text-muted); font-size: 0.85rem; }
+</style>
+</head>
+<body>
+
+<!-- Loader -->
+<div class="page-loader" id="loader">
+  <div class="loader-ring"></div>
+  <div class="loader-text" id="loader-text">جاري التحميل...</div>
+</div>
+
+<!-- Background -->
+<div class="bg-layer"></div>
+<div class="stars"></div>
+
+<!-- Language Toggle -->
+<div class="lang-toggle">
+  <button class="lang-btn" id="lang-btn" onclick="toggleLang()">
+    <i class="fas fa-globe"></i>
+    <span id="lang-label">English</span>
+  </button>
+</div>
+
+<!-- ========== LOGIN PAGE ========== -->
+<div id="login-page">
+  <div class="login-box">
+
+    <div class="login-logo">
+      <div class="icon-wrap">🎓</div>
+      <h1 id="login-title">منصة المهندس أحمد</h1>
+      <p id="login-subtitle">منصة الامتحانات التفاعلية</p>
+    </div>
+
+    <!-- Notice -->
+    <div class="notice-box">
+      <i class="fas fa-exclamation-circle"></i>
+      <div>
+        <div id="notice-text">لا تملك كلمة المرور؟ يجب عليك الاشتراك أولاً للحصول على صلاحية الدخول.</div>
+        <br/>
+        <a href="https://wa.me/201501021670" target="_blank" class="wa-btn">
+          <i class="fab fa-whatsapp"></i>
+          <span id="wa-text">تواصل واتساب</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Password Field -->
+    <div class="form-group">
+      <label id="pw-label">كلمة المرور</label>
+      <div class="input-wrap">
+        <i class="fas fa-lock icon-left"></i>
+        <input type="password" id="pw-input" placeholder="أدخل كلمة المرور" autocomplete="off"/>
+        <span class="toggle-pw" onclick="togglePw()">
+          <i class="fas fa-eye" id="pw-eye"></i>
+        </span>
+      </div>
+    </div>
+
+    <button class="login-btn" onclick="doLogin()">
+      <i class="fas fa-sign-in-alt"></i>
+      <span id="login-btn-text">تسجيل الدخول</span>
+    </button>
+
+    <div class="error-msg" id="error-msg">
+      <i class="fas fa-times-circle"></i>
+      <span id="error-text"> كلمة المرور غير صحيحة. تواصل مع المهندس أحمد للاشتراك.</span>
+    </div>
+
+    <!-- Social Links -->
+    <div class="social-links">
+      <a href="https://wa.me/201501021670" target="_blank" class="social-link wa" title="WhatsApp">
+        <i class="fab fa-whatsapp"></i>
+      </a>
+      <a href="#" class="social-link fb" title="Facebook">
+        <i class="fab fa-facebook-f"></i>
+      </a>
+      <a href="#" class="social-link yt" title="YouTube">
+        <i class="fab fa-youtube"></i>
+      </a>
+      <a href="#" class="social-link ig" title="Instagram">
+        <i class="fab fa-instagram"></i>
+      </a>
+      <a href="#" class="social-link tg" title="Telegram">
+        <i class="fab fa-telegram-plane"></i>
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<!-- ========== MAIN PAGE ========== -->
+<div id="main-page">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-brand">
+      <div class="brand-icon">🎓</div>
+      <div class="brand-name">
+        <span id="brand-main">منصة المهندس أحمد</span>
+        <span id="brand-sub">بوابة الامتحانات</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="logout-btn" onclick="doLogout()">
+        <i class="fas fa-sign-out-alt"></i>
+        <span id="logout-text">تسجيل الخروج</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Welcome -->
+  <section class="welcome-banner">
+    <div class="tag">
+      <i class="fas fa-star"></i>
+      <span id="welcome-tag">أهلاً بك في المنصة</span>
+    </div>
+    <h2 id="welcome-h2">مرحباً بك يا <span class="accent" id="welcome-name">طالبنا المتميز</span> 👋</h2>
+    <p id="welcome-p">اختر الامتحان الذي تريد البدء فيه. بالتوفيق والنجاح!</p>
+  </section>
+
+  <!-- Exams -->
+  <section class="exams-section">
+    <div class="section-title">
+      <i class="fas fa-clipboard-list" style="color:var(--accent)"></i>
+      <span id="section-label">الامتحانات المتاحة</span>
+    </div>
+
+    <div class="exams-grid" id="exams-grid">
+      <!-- Cards injected by JS -->
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p id="footer-text">© 2024 منصة المهندس أحمد — جميع الحقوق محفوظة | <a href="https://wa.me/201501021670" target="_blank">تواصل معنا</a></p>
+  </footer>
+
+</div>
+
+<script>
+// ==========p_S ==========
+const _k = [
+  atob('ZW5nQWhtZWQ='),
+];
+
+function _chk(v) {
+  return _k.some(k => v === k);
+}
+
+// ========== EXAMS DATA ==========
+const exams = [
+  {
+    icon: '⚡',
+    iconClass: 'icon-blue',
+    btnClass: 'color-blue',
+    title_ar: 'امتحان على الفصل 18 و 19',
+    title_en: 'Exam on chapters 18 and 19',
+    time_ar: '40 دقيقة',
+    time_en: '40 Minutes',
+    url: './exam1/index.html',   // ← ضع الرابط الفعلي هنا
+  },
+  {
+    icon: '🔧',
+    iconClass: 'icon-teal',
+    btnClass: 'color-teal',
+    title_ar: 'امتحان على الفصل 21',
+    title_en: 'Exam on Chapter 21',
+    time_ar: '40 دقيقة',
+    time_en: '40 Minutes',
+    url: './exam2/index.html',
+  },
+  {
+    icon: '💡',
+    iconClass: 'icon-amber',
+    btnClass: 'color-amber',
+    title_ar: 'امتحان على الفصل 22',
+    title_en: 'Exam on Chapter 22',
+    time_ar: '40 دقيقة',
+    time_en: '40 Minutes',
+    url: './exam3/index.html',
+  },
+  {
+    icon: '📐',
+    iconClass: 'icon-rose',
+    btnClass: 'color-rose',
+    title_ar: 'امتحان على الفصل 23',
+    title_en: 'Exam on Chapter 23',
+    time_ar: '40 دقيقة',
+    time_en: '40 Minutes',
+    url: './exam4/index.html',
+  },
+  {
+    icon: '🖥️',
+    iconClass: 'icon-violet',
+    btnClass: 'color-violet',
+    title_ar: 'امتحان على الفصل 25',
+    title_en: 'Exam on Chapter 25',
+    time_ar: '40 دقيقة',
+    time_en: '40 Minutes',
+    url: './exam5/index.html',
+  },
+  {
+    icon: '🌱',
+    iconClass: 'icon-green',
+    btnClass: 'color-green',
+    title_ar: 'امتحان على الفصل 26',
+    title_en: 'Exam on Chapter 26',
+    time_ar: '40 دقيقة',
+    time_en: '40 Minutes',
+    url: './exam6/index.html',
+  },
+  {
+    icon: '🖥️',
+    iconClass: 'icon-violet',
+    btnClass: 'color-violet',
+    title_ar: 'امتحان على الفصل 28',
+    title_en: 'Exam on Chapter 28',
+    time_ar: '40 دقيقة',
+    time_en: '40 Minutes',
+    url: './exam7/index.html',
+  },
+  {
+    icon: '🌱',
+    iconClass: 'icon-green',
+    btnClass: 'color-green',
+    title_ar: 'امتحان على الفصل 29',
+    title_en: 'Exam on Chapter 29',
+    time_ar: '40 دقيقة',
+    time_en: '40 Minutes',
+    url: './exam8/index.html',
+  },
+];
+
+// ========== SESSION STORAGE HELPERS ==========
+const SS = {
+  get: (k) => { try { return sessionStorage.getItem(k); } catch(e){ return null; } },
+  set: (k,v) => { try { sessionStorage.setItem(k,v); } catch(e){} },
+  remove: (k) => { try { sessionStorage.removeItem(k); } catch(e){} },
+};
+
+// ========== LANGUAGE ==========
+let currentLang = SS.get('lang') || 'ar';
+
+const T = {
+  ar: {
+    loaderText: 'جاري التحميل...',
+    loginTitle: 'منصة المهندس أحمد',
+    loginSubtitle: 'منصة الامتحانات التفاعلية',
+    noticeText: 'لا تملك كلمة المرور؟ يجب عليك الاشتراك أولاً للحصول على صلاحية الدخول.',
+    waText: 'تواصل واتساب',
+    pwLabel: 'كلمة المرور',
+    pwPlaceholder: 'أدخل كلمة المرور',
+    loginBtn: 'تسجيل الدخول',
+    errorText: ' كلمة المرور غير صحيحة. تواصل مع المهندس أحمد للاشتراك.',
+    langLabel: 'English',
+    brandMain: 'منصة المهندس أحمد',
+    brandSub: 'بوابة الامتحانات',
+    logoutText: 'تسجيل الخروج',
+    welcomeTag: 'أهلاً بك في المنصة',
+    welcomeH2: 'مرحباً بك يا',
+    welcomeName: 'طالبنا المتميز',
+    welcomeEmoji: '👋',
+    welcomeP: 'اختر الامتحان الذي تريد البدء فيه. بالتوفيق والنجاح!',
+    sectionLabel: 'الامتحانات المتاحة',
+    startBtn: 'ابدأ الامتحان',
+    timeLabel: 'المدة:',
+    footerText: '© 2024 منصة المهندس أحمد — جميع الحقوق محفوظة',
+    footerContact: 'تواصل معنا',
+    dir: 'rtl',
+  },
+  en: {
+    loaderText: 'Loading...',
+    loginTitle: "Eng. Ahmed's Platform",
+    loginSubtitle: 'Interactive Exam Portal',
+    noticeText: "Don't have a password? You need to subscribe first to get access.",
+    waText: 'Contact via WhatsApp',
+    pwLabel: 'Password',
+    pwPlaceholder: 'Enter password',
+    loginBtn: 'Login',
+    errorText: ' Incorrect password. Please contact Eng. Ahmed to subscribe.',
+    langLabel: 'عربي',
+    brandMain: "Eng. Ahmed's Platform",
+    brandSub: 'Exam Portal',
+    logoutText: 'Logout',
+    welcomeTag: 'Welcome to the Platform',
+    welcomeH2: 'Welcome,',
+    welcomeName: 'Our Star Student',
+    welcomeEmoji: '👋',
+    welcomeP: 'Choose an exam to get started. Good luck!',
+    sectionLabel: 'Available Exams',
+    startBtn: 'Start Exam',
+    timeLabel: 'Duration:',
+    footerText: '© 2024 Eng. Ahmed Platform — All Rights Reserved',
+    footerContact: 'Contact Us',
+    dir: 'ltr',
+  }
+};
+
+function applyLang(lang) {
+  const t = T[lang];
+  document.documentElement.setAttribute('lang', lang);
+  document.documentElement.setAttribute('dir', t.dir);
+
+  setText('loader-text', t.loaderText);
+  setText('login-title', t.loginTitle);
+  setText('login-subtitle', t.loginSubtitle);
+  setText('notice-text', t.noticeText);
+  setText('wa-text', t.waText);
+  setText('pw-label', t.pwLabel);
+  const inp = document.getElementById('pw-input');
+  if (inp) inp.placeholder = t.pwPlaceholder;
+  setText('login-btn-text', t.loginBtn);
+  setText('error-text', ' ' + t.errorText);
+  setText('lang-label', t.langLabel);
+  setText('brand-main', t.brandMain);
+  setText('brand-sub', t.brandSub);
+  setText('logout-text', t.logoutText);
+  setText('welcome-tag', t.welcomeTag);
+  setText('welcome-name', t.welcomeName);
+  setText('welcome-p', t.welcomeP);
+  setText('section-label', t.sectionLabel);
+  setText('footer-contact', t.footerContact);
+  setText('footer-text-only', t.footerText);
+
+  const h2 = document.getElementById('welcome-h2');
+  if (h2) {
+    h2.innerHTML = t.welcomeH2 + ' <span class="accent" id="welcome-name">' + t.welcomeName + '</span> ' + t.welcomeEmoji;
+  }
+
+  renderExams(lang);
+}
+
+function setText(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+
+function toggleLang() {
+  currentLang = currentLang === 'ar' ? 'en' : 'ar';
+  SS.set('lang', currentLang);
+  applyLang(currentLang);
+}
+
+// ========== RENDER EXAMS ==========
+function renderExams(lang) {
+  const grid = document.getElementById('exams-grid');
+  if (!grid) return;
+  const t = T[lang];
+  grid.innerHTML = '';
+  exams.forEach((ex, i) => {
+    const title = lang === 'ar' ? ex.title_ar : ex.title_en;
+    const time  = lang === 'ar' ? ex.time_ar  : ex.time_en;
+    const card = document.createElement('div');
+    card.className = 'exam-card';
+    card.style.animationDelay = (i * 0.08) + 's';
+    card.innerHTML = `
+      <div class="card-icon ${ex.iconClass}">${ex.icon}</div>
+      <div class="card-title">${title}</div>
+      <div class="card-time"><i class="fas fa-clock"></i> ${t.timeLabel} ${time}</div>
+      <a href="${ex.url}" target="_blank" class="start-btn ${ex.btnClass}">
+        <i class="fas fa-play-circle"></i> ${t.startBtn}
+      </a>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// ========== LOGIN ==========
+function doLogin() {
+  const val = document.getElementById('pw-input').value;
+  const errEl = document.getElementById('error-msg');
+  if (_chk(val)) {
+    SS.set('loggedIn', '1');
+    errEl.style.display = 'none';
+    document.getElementById('login-page').style.display = 'none';
+    document.getElementById('main-page').style.display = 'block';
+    renderExams(currentLang);
+    window.scrollTo(0, 0);
+  } else {
+    errEl.style.display = 'flex';
+    errEl.style.animation = 'none';
+    void errEl.offsetWidth;
+    errEl.style.animation = 'shake 0.4s ease';
+    document.getElementById('pw-input').value = '';
+    document.getElementById('pw-input').focus();
+  }
+}
+
+function doLogout() {
+  SS.remove('loggedIn');
+  document.getElementById('main-page').style.display = 'none';
+  document.getElementById('login-page').style.display = 'flex';
+  document.getElementById('pw-input').value = '';
+  document.getElementById('error-msg').style.display = 'none';
+}
+
+// ========== TOGGLE PASSWORD VISIBILITY ==========
+function togglePw() {
+  const inp = document.getElementById('pw-input');
+  const eye = document.getElementById('pw-eye');
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    eye.className = 'fas fa-eye-slash';
+  } else {
+    inp.type = 'password';
+    eye.className = 'fas fa-eye';
+  }
+}
+
+// ========== ENTER KEY ==========
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') doLogin();
+});
+
+// ========== INIT ==========
+window.addEventListener('load', function () {
+  // Restore saved language
+  currentLang = SS.get('lang') || 'ar';
+  applyLang(currentLang);
+
+  // Restore login session — skip login page if already logged in
+  if (SS.get('loggedIn') === '1') {
+    document.getElementById('login-page').style.display = 'none';
+    document.getElementById('main-page').style.display = 'block';
+    renderExams(currentLang);
+  }
+
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hide');
+  }, 700);
+});
+
+// Footer tweak
+document.addEventListener('DOMContentLoaded', function() {
+  const footer = document.querySelector('footer p');
+  if (footer) {
+    footer.innerHTML = '<span id="footer-text-only">© 2024 منصة المهندس أحمد — جميع الحقوق محفوظة</span> | <a href="https://wa.me/201501021670" target="_blank" id="footer-contact">تواصل معنا</a>';
+  }
+});
+</script>
+</body>
+</html>

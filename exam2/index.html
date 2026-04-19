@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>منصة الامتحانات | Eng. Ahmed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+:root{
+  --primary:#0f4c81;--primary-light:#1a6bb5;--accent:#f59e0b;
+  --bg-dark:#060d1a;--bg-glass:rgba(255,255,255,.05);
+  --text-main:#e8f0fe;--text-muted:#8eafd4;--border:rgba(255,255,255,.1);
+  --success:#10b981;--danger:#ef4444;--shadow:0 8px 40px rgba(0,0,0,.5);--radius:18px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Cairo',sans-serif;background:var(--bg-dark);color:var(--text-main);min-height:100vh;overflow-x:hidden}
+body.lang-en{font-family:'DM Sans',sans-serif}
+.bg-layer{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 80% 60% at 20% 10%,rgba(15,76,129,.35) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 80% 90%,rgba(245,158,11,.12) 0%,transparent 60%),radial-gradient(ellipse 100% 80% at 50% 50%,#060d1a 60%,#0a1628 100%)}
+.stars{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(1px 1px at 10% 20%,rgba(255,255,255,.4) 0%,transparent 100%),radial-gradient(1px 1px at 30% 70%,rgba(255,255,255,.3) 0%,transparent 100%),radial-gradient(1px 1px at 60% 15%,rgba(255,255,255,.5) 0%,transparent 100%),radial-gradient(1px 1px at 80% 50%,rgba(255,255,255,.2) 0%,transparent 100%),radial-gradient(1px 1px at 45% 85%,rgba(255,255,255,.4) 0%,transparent 100%),radial-gradient(1.5px 1.5px at 5% 60%,rgba(255,255,255,.25) 0%,transparent 100%),radial-gradient(1px 1px at 70% 75%,rgba(255,255,255,.35) 0%,transparent 100%)}
+.page{position:relative;z-index:10;min-height:100vh;display:none}
+.page.active{display:flex;align-items:center;justify-content:center;padding:24px}
+#exam-page.active,#result-page.active{display:block;padding:0}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes pulse-glow{0%,100%{box-shadow:0 8px 24px rgba(15,76,129,.5)}50%{box-shadow:0 8px 40px rgba(15,76,129,.9)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes countdown-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.glass-card{background:rgba(10,22,45,.88);backdrop-filter:blur(24px);border:1px solid var(--border);border-radius:28px;box-shadow:var(--shadow),0 0 0 1px rgba(15,76,129,.2);animation:fadeInUp .65s ease both}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:12px;cursor:pointer;font-weight:700;font-size:.95rem;padding:13px 26px;transition:all .3s;font-family:inherit}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;box-shadow:0 4px 18px rgba(15,76,129,.45)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(15,76,129,.65)}
+.btn-ghost{background:var(--bg-glass);border:1px solid var(--border);color:var(--text-main)}
+.btn-ghost:hover{background:rgba(255,255,255,.1);border-color:var(--accent);color:var(--accent)}
+.btn-danger{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.35);color:#fca5a5}
+.btn-danger:hover{background:rgba(239,68,68,.3);color:#fff}
+.btn-success{background:linear-gradient(135deg,#064e3b,#059669);color:#fff;box-shadow:0 4px 18px rgba(5,150,105,.3)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
+.modal-overlay{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.modal-overlay.open{opacity:1;visibility:visible}
+.modal-box{background:rgba(10,22,45,.97);border:1px solid var(--border);border-radius:24px;padding:36px 32px;max-width:420px;width:100%;text-align:center;animation:fadeInUp .4s ease both;box-shadow:var(--shadow)}
+.modal-icon{font-size:2.8rem;margin-bottom:14px}
+.modal-title{font-size:1.25rem;font-weight:800;margin-bottom:10px}
+.modal-body{color:var(--text-muted);font-size:.92rem;margin-bottom:24px;line-height:1.7}
+.modal-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.lang-select-card{width:100%;max-width:500px;padding:52px 44px}
+.brand{text-align:center;margin-bottom:38px}
+.brand-icon-wrap{width:76px;height:76px;background:linear-gradient(135deg,var(--primary),var(--primary-light));border-radius:22px;display:inline-flex;align-items:center;justify-content:center;font-size:2.2rem;margin-bottom:16px;animation:pulse-glow 3s ease-in-out infinite}
+.brand h1{font-size:1.5rem;font-weight:900}
+.brand p{color:var(--text-muted);font-size:.85rem;margin-top:5px}
+.lang-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:10px}
+.lang-card{background:rgba(255,255,255,.04);border:2px solid var(--border);border-radius:18px;padding:28px 20px;text-align:center;cursor:pointer;transition:all .3s;position:relative;overflow:hidden}
+.lang-card::before{content:'';position:absolute;inset:0;border-radius:16px;background:linear-gradient(135deg,rgba(15,76,129,.2),transparent);opacity:0;transition:opacity .3s}
+.lang-card:hover{border-color:var(--primary-light);transform:translateY(-4px)}
+.lang-card:hover::before{opacity:1}
+.lang-card .flag{font-size:2.8rem;margin-bottom:12px;display:block}
+.lang-card .lname{font-size:1.1rem;font-weight:800;display:block}
+.lang-card .ldesc{font-size:.78rem;color:var(--text-muted);margin-top:4px;display:block}
+.pw-section{display:none}
+.pw-section.show{display:block;animation:fadeInUp .45s ease both}
+.pw-lock-icon{font-size:3rem;margin-bottom:16px;display:block}
+.pw-title{font-size:1.15rem;font-weight:800;text-align:center;margin-bottom:6px}
+.pw-subtitle{font-size:.82rem;color:var(--text-muted);text-align:center;margin-bottom:24px}
+.pw-input-wrap{position:relative;margin-bottom:18px}
+.pw-input{
+  width:100%;padding:15px 50px 15px 18px;
+  background:rgba(255,255,255,.05);border:2px solid var(--border);
+  border-radius:14px;color:var(--text-main);
+  font-size:1.05rem;font-family:inherit;
+  outline:none;transition:all .3s;
+  direction:ltr;text-align:center;letter-spacing:4px;
+}
+.pw-input:focus{border-color:var(--primary-light);background:rgba(15,76,129,.1)}
+.pw-input.wrong{border-color:var(--danger);background:rgba(239,68,68,.08);animation:shake .4s ease}
+.pw-input::placeholder{letter-spacing:1px;font-size:.9rem;color:rgba(255,255,255,.25)}
+.pw-toggle{
+  position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  background:none;border:none;color:var(--text-muted);cursor:pointer;
+  font-size:1rem;padding:4px;transition:color .2s;
+}
+html[dir="ltr"] .pw-toggle{right:auto;left:14px}
+.pw-toggle:hover{color:var(--text-main)}
+.pw-error{color:var(--danger);font-size:.82rem;font-weight:700;text-align:center;min-height:22px;margin-bottom:14px;opacity:0;transition:opacity .3s}
+.pw-error.show{opacity:1}
+.pw-actions{display:flex;gap:12px;justify-content:center;margin-top:4px}
+.pw-back{font-size:.82rem;color:var(--text-muted);cursor:pointer;text-align:center;margin-top:16px;transition:color .2s;display:inline-flex;align-items:center;gap:6px;background:none;border:none;font-family:inherit}
+.pw-back:hover{color:var(--accent)}
+.exam-header{background:rgba(6,13,26,.88);backdrop-filter:blur(18px);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;position:sticky;top:0;z-index:50;flex-wrap:wrap}
+.exam-brand{display:flex;align-items:center;gap:10px}
+.exam-brand .icon{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--primary-light));display:flex;align-items:center;justify-content:center;font-size:1.15rem}
+.exam-brand .name{font-size:.95rem;font-weight:800}
+.exam-brand .sub{font-size:.72rem;color:var(--text-muted)}
+.timer-wrap{display:flex;align-items:center;gap:9px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:50px;padding:8px 18px;animation:countdown-pulse 2s ease-in-out infinite}
+.timer-wrap.urgent{background:rgba(239,68,68,.25);border-color:rgba(239,68,68,.6)}
+.timer-icon{color:#f87171;font-size:.9rem}
+.timer-text{font-size:1rem;font-weight:800;color:#fca5a5;letter-spacing:1px;font-variant-numeric:tabular-nums}
+.timer-wrap.urgent .timer-text{color:#ff6b6b}
+.progress-bar-wrap{background:rgba(255,255,255,.06);height:4px}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--primary-light),var(--accent));transition:width .4s ease}
+.exam-body{max-width:780px;margin:0 auto;padding:36px 24px 80px}
+.q-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.q-counter{font-size:.82rem;color:var(--text-muted);font-weight:600}
+.q-counter span{color:var(--accent);font-weight:800}
+.flag-btn{display:flex;align-items:center;gap:6px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.35);border-radius:50px;padding:6px 14px;cursor:pointer;font-size:.8rem;font-weight:700;color:var(--accent);transition:all .3s;font-family:inherit}
+.flag-btn.flagged{background:rgba(245,158,11,.25);border-color:var(--accent)}
+.flag-btn:hover{transform:scale(1.04)}
+.q-card{background:rgba(10,22,45,.75);border:1px solid var(--border);border-radius:20px;padding:30px 28px;margin-bottom:22px;animation:fadeIn .35s ease both}
+.q-difficulty{display:inline-flex;align-items:center;gap:5px;font-size:.73rem;font-weight:700;padding:4px 12px;border-radius:50px;margin-bottom:14px}
+.diff-easy{background:rgba(16,185,129,.15);color:#34d399;border:1px solid rgba(16,185,129,.3)}
+.diff-medium{background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.3)}
+.diff-hard{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.3)}
+.q-text{font-size:1.07rem;font-weight:700;line-height:1.65;margin-bottom:22px;white-space:pre-wrap;unicode-bidi:plaintext}
+.choices{display:flex;flex-direction:column;gap:11px}
+.choice{display:flex;align-items:flex-start;gap:14px;background:rgba(255,255,255,.03);border:1.5px solid var(--border);border-radius:13px;padding:14px 18px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+.choice::before{content:'';position:absolute;inset:0;border-radius:12px;background:linear-gradient(90deg,rgba(15,76,129,.15),transparent);opacity:0;transition:opacity .25s}
+html[dir="rtl"] .choice:hover{border-color:var(--primary-light);transform:translateX(-3px)}
+html[dir="ltr"] .choice:hover{border-color:var(--primary-light);transform:translateX(3px)}
+.choice:hover::before{opacity:1}
+.choice.selected{border-color:var(--primary-light);background:rgba(15,76,129,.18)}
+.choice-letter{width:34px;height:34px;flex-shrink:0;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:800;background:rgba(255,255,255,.07);border:1px solid var(--border);transition:all .25s;margin-top:1px}
+.choice.selected .choice-letter{background:var(--primary-light);border-color:var(--primary-light);color:#fff}
+.choice-text{direction:ltr;unicode-bidi:plaintext;font-size:.88rem;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:24px;flex-wrap:wrap;gap:12px}
+.q-map-section{background:rgba(10,22,45,.6);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:28px}
+.q-map-title{font-size:.82rem;color:var(--text-muted);font-weight:700;margin-bottom:14px}
+.q-map-grid{display:flex;flex-wrap:wrap;gap:8px}
+.q-dot{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;cursor:pointer;border:1.5px solid var(--border);background:rgba(255,255,255,.04);transition:all .2s}
+.q-dot:hover{border-color:var(--primary-light)}
+.q-dot.answered{background:rgba(15,76,129,.35);border-color:var(--primary-light);color:#60a5fa}
+.q-dot.flagged{background:rgba(245,158,11,.2);border-color:var(--accent);color:var(--accent)}
+.q-dot.active{background:var(--primary-light);border-color:var(--primary-light);color:#fff}
+.result-body{max-width:820px;margin:0 auto;padding:48px 24px 80px}
+.result-header-card{text-align:center;background:rgba(10,22,45,.8);border:1px solid var(--border);border-radius:24px;padding:42px 32px;margin-bottom:28px;animation:fadeInUp .6s ease both}
+.result-emoji{font-size:4rem;margin-bottom:14px}
+.result-score-ring{width:140px;height:140px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;margin:20px auto;border:5px solid}
+.result-score-ring.pass{border-color:var(--success);box-shadow:0 0 30px rgba(16,185,129,.4)}
+.result-score-ring.fail{border-color:var(--danger);box-shadow:0 0 30px rgba(239,68,68,.4)}
+.score-pct{font-size:2.4rem;font-weight:900;line-height:1}
+.score-label{font-size:.75rem;color:var(--text-muted);margin-top:2px}
+.result-verdict{font-size:1.4rem;font-weight:900;margin:12px 0 6px}
+.result-verdict.pass{color:var(--success)}
+.result-verdict.fail{color:var(--danger)}
+.result-stats{display:flex;justify-content:center;gap:28px;flex-wrap:wrap;margin-top:18px}
+.stat-item{text-align:center}
+.stat-val{font-size:1.4rem;font-weight:900}
+.stat-lbl{font-size:.75rem;color:var(--text-muted)}
+.stat-val.green{color:var(--success)}
+.stat-val.red{color:var(--danger)}
+.review-section{animation:fadeInUp .7s ease .2s both}
+.review-title{font-size:1rem;font-weight:700;color:var(--text-muted);margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.review-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.review-card{background:rgba(10,22,45,.7);border:1px solid var(--border);border-radius:18px;padding:22px 22px 18px;margin-bottom:14px}
+.review-card.correct{border-color:rgba(16,185,129,.35)}
+.review-card.wrong{border-color:rgba(239,68,68,.35)}
+.review-q-num{font-size:.75rem;font-weight:700;color:var(--text-muted);margin-bottom:8px}
+.review-q-text{font-size:.95rem;font-weight:700;margin-bottom:14px;line-height:1.6;white-space:pre-wrap;unicode-bidi:plaintext}
+.answer-row{display:flex;align-items:flex-start;gap:10px;font-size:.88rem;margin-bottom:6px}
+.answer-badge{font-size:.7rem;font-weight:800;padding:3px 9px;border-radius:50px;white-space:nowrap;flex-shrink:0;margin-top:2px}
+.badge-correct{background:rgba(16,185,129,.2);color:#34d399;border:1px solid rgba(16,185,129,.4)}
+.badge-wrong{background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid rgba(239,68,68,.4)}
+.badge-yours{background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.3)}
+.answer-code{direction:ltr;unicode-bidi:plaintext;white-space:pre-wrap;word-break:break-word}
+.explanation{margin-top:12px;background:rgba(15,76,129,.15);border:1px solid rgba(15,76,129,.3);border-radius:10px;padding:12px 14px;font-size:.84rem;color:#93c5fd;line-height:1.65;white-space:pre-wrap;unicode-bidi:plaintext}
+.explanation i{margin-inline-end:6px;color:var(--accent)}
+.retry-wrap{text-align:center;margin-top:36px}
+.page-loader{position:fixed;inset:0;z-index:9999;background:var(--bg-dark);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;transition:opacity .5s,visibility .5s}
+.page-loader.hide{opacity:0;visibility:hidden}
+.loader-ring{width:50px;height:50px;border:3px solid rgba(255,255,255,.08);border-top-color:var(--primary-light);border-radius:50%;animation:spin .8s linear infinite}
+@media(max-width:600px){
+  .lang-select-card{padding:32px 22px}
+  .lang-cards{gap:12px}
+  .lang-card{padding:20px 14px}
+  .exam-header{padding:12px 16px}
+  .exam-body{padding:24px 16px 70px}
+  .q-card{padding:22px 18px}
+  .modal-box{padding:28px 20px}
+  .result-body{padding:32px 16px 60px}
+  .result-header-card{padding:28px 18px}
+  .choice{padding:12px 14px;gap:10px}
+  .choice-letter{width:30px;height:30px;font-size:.78rem}
+}
+</style>
+</head>
+<body>
+<div class="bg-layer"></div>
+<div class="stars"></div>
+
+<div class="page-loader" id="loader">
+  <div class="loader-ring"></div>
+  <div style="color:var(--text-muted);font-size:.85rem" id="loader-text">جاري التحميل...</div>
+</div>
+
+<!-- صفحة اختيار اللغة + كلمة المرور -->
+<div class="page active" id="select-page">
+  <div class="glass-card lang-select-card">
+    <div class="brand">
+      <div class="brand-icon-wrap"><i class="fas fa-graduation-cap"></i></div>
+      <h1>منصة الامتحانات | Exam Platform</h1>
+      <p>اختر لغة الامتحان / Choose exam language</p>
+    </div>
+
+    <div id="lang-section">
+      <div class="lang-cards">
+        <div class="lang-card" onclick="showPassword('ar')">
+          <span class="flag">🇪🇬</span>
+          <span class="lname" style="font-family:'Cairo',sans-serif">العربية</span>
+          <span class="ldesc" style="font-family:'Cairo',sans-serif">طلاب العام</span>
+        </div>
+        <div class="lang-card" onclick="showPassword('en')">
+          <span class="flag">🇬🇧</span>
+          <span class="lname" style="font-family:'DM Sans',sans-serif">English</span>
+          <span class="ldesc" style="font-family:'DM Sans',sans-serif">Language Schools</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pw-section" id="pw-section">
+      <span class="pw-lock-icon"><i class="fas fa-lock" style="color:var(--accent)"></i></span>
+      <div class="pw-title" id="pw-title"></div>
+      <div class="pw-subtitle" id="pw-subtitle"></div>
+      <div class="pw-input-wrap">
+        <input type="password" class="pw-input" id="pw-input" autocomplete="off" autofocus/>
+        <button class="pw-toggle" id="pw-toggle" onclick="togglePwVisibility()" type="button">
+          <i class="fas fa-eye"></i>
+        </button>
+      </div>
+      <div class="pw-error" id="pw-error"></div>
+      <div class="pw-actions">
+        <button class="btn btn-primary" id="pw-submit-btn" onclick="checkPassword()" style="width:100%">
+          <i class="fas fa-arrow-left-to-bracket"></i>
+          <span id="pw-submit-label"></span>
+        </button>
+      </div>
+      <div style="text-align:center">
+        <button class="pw-back" id="pw-back" onclick="backToLang()">
+          <i class="fas fa-arrow-right" id="pw-back-icon"></i>
+          <span id="pw-back-label"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- صفحة الامتحان -->
+<div class="page" id="exam-page">
+  <div class="exam-header">
+    <div class="exam-brand">
+      <div class="icon"><i class="fas fa-graduation-cap"></i></div>
+      <div>
+        <div class="name" id="ex-brand-name"></div>
+        <div class="sub" id="ex-brand-sub">JavaScript</div>
+      </div>
+    </div>
+    <div class="timer-wrap" id="timer-wrap">
+      <i class="fas fa-clock timer-icon"></i>
+      <span class="timer-text" id="timer-display">40:00</span>
+    </div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-bar" style="width:0%"></div>
+  </div>
+  <div class="exam-body">
+    <div class="q-map-section">
+      <div class="q-map-title" id="map-title"></div>
+      <div class="q-map-grid" id="q-map"></div>
+    </div>
+    <div class="q-meta">
+      <div class="q-counter" id="q-counter"></div>
+      <button class="flag-btn" id="flag-btn" onclick="toggleFlag()">
+        <i class="fas fa-bookmark"></i>
+        <span id="flag-label"></span>
+      </button>
+    </div>
+    <div class="q-card" id="q-card">
+      <div class="q-difficulty" id="q-diff"></div>
+      <div class="q-text" id="q-text"></div>
+      <div class="choices" id="choices"></div>
+    </div>
+    <div class="q-nav">
+      <button class="btn btn-ghost" id="prev-btn" onclick="navigate(-1)">
+        <i class="fas fa-arrow-right" id="prev-icon"></i>
+        <span id="prev-label"></span>
+      </button>
+      <button class="btn btn-primary" id="next-btn" onclick="navigate(1)">
+        <span id="next-label"></span>
+        <i class="fas fa-arrow-left" id="next-icon"></i>
+      </button>
+      <button class="btn btn-success" id="finish-btn" onclick="openFinishModal()" style="display:none">
+        <i class="fas fa-check-circle"></i>
+        <span id="finish-label"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- صفحة النتائج -->
+<div class="page" id="result-page">
+  <div class="result-body">
+    <div class="result-header-card" id="result-header"></div>
+    <div class="review-section" id="review-section"></div>
+    <div class="retry-wrap">
+      <button class="btn btn-ghost" onclick="restartExam()">
+        <i class="fas fa-redo"></i>
+        <span id="retry-label"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة الاستعداد -->
+<div class="modal-overlay" id="modal-ready">
+  <div class="modal-box">
+    <div class="modal-icon">🚀</div>
+    <div class="modal-title" id="m-ready-title"></div>
+    <div class="modal-body" id="m-ready-body"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="m-ready-cancel" onclick="closeModal('modal-ready')"></button>
+      <button class="btn btn-primary" id="m-ready-start" onclick="startExam()"></button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة تأكيد الإنهاء -->
+<div class="modal-overlay" id="modal-finish">
+  <div class="modal-box">
+    <div class="modal-icon">⚠️</div>
+    <div class="modal-title" id="m-finish-title"></div>
+    <div class="modal-body" id="m-finish-body"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="m-finish-cancel" onclick="closeModal('modal-finish')"></button>
+      <button class="btn btn-danger" id="m-finish-ok" onclick="submitExam()"></button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة تحذير الأسئلة الفارغة -->
+<div class="modal-overlay" id="modal-warn">
+  <div class="modal-box">
+    <div class="modal-icon">❗</div>
+    <div class="modal-title" id="m-warn-title"></div>
+    <div class="modal-body" id="m-warn-body"></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="m-warn-ok" onclick="closeModal('modal-warn')"></button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة انتهاء الوقت -->
+<div class="modal-overlay" id="modal-timeup">
+  <div class="modal-box">
+    <div class="modal-icon">⏰</div>
+    <div class="modal-title" id="m-timeup-title"></div>
+    <div class="modal-body" id="m-timeup-body"></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="m-timeup-ok" onclick="submitExam()"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+
+var _k = [
+  'MTIzNA==',
+];
+
+/* ====================================================================
+   مفتاح الإجابات — 20 سؤال
+==================================================================== */
+var ANSWERS = [2,2,3,2,1, 2,3,1,2,3, 2,2,1,3,2, 1,3,2,1,2];
+
+/* ====================================================================
+   بيانات الأسئلة — النسخة العربية
+==================================================================== */
+var QUESTIONS_AR = [
+  {diff:'easy',text:'أي كود مما يلي يعلن عن متغير باسم degree وقيمته 90؟',choices:['let degree == 90','let degree = 90','degree = 90','let degree : 90'],expl:'الطريقة الصحيحة للإعلان عن متغير في JavaScript باستخدام let هي:\n\nlet degree = 90;\n\nنستخدم علامة التساوي المفردة (=) للتعيين، وليس == أو :.'},
+  {diff:'easy',text:'ما هو الكود الصحيح لطباعة كلمة "Hello" في وحدة التحكم (Console)؟',choices:['print("Hello")','console.log("Hello");','log.console("Hello")','write("Hello")'],expl:'الكود الصحيح لطباعة نص في وحدة التحكم (Console) في JavaScript هو:\n\nconsole.log("Hello");\n\nالدالة print() و write() ليستا دوال JavaScript صحيحة.'},
+  {diff:'easy',text:'أي كود يمثل الطريقة الصحيحة لكتابة شرط if؟',choices:['if {condition} (process)','if condition {process}','if (condition) {\n  process\n}','if (condition) [process]'],expl:'الصيغة الصحيحة لشرط if في JavaScript هي:\n\nif (condition) {\n  process\n}\n\nالشرط يوضع بين أقواس عادية () والكود بين أقواس معقوفة {}.'},
+  {diff:'easy',text:'أي علامة تستخدم للمقارنة بين قيمتين (هل يساوى) داخل الشرط؟',choices:['=','==','===','!='],expl:'علامة == تُستخدم للمقارنة بين قيمتين (تساوي غير صارم).\n\n= للتعيين (assignment)\n=== للمقارنة الصارمة (القيمة والنوع)\n!= لعدم التساوي'},
+  {diff:'easy',text:'إذا أردنا تنفيذ أمر في حال عدم تحقق شرط if مباشره، نستخدم:',choices:['else','else if','if not','stop'],expl:'else تُستخدم مباشرة بعد if لتنفيذ كود بديل عندما لا يتحقق الشرط.\n\nأما else if فتُستخدم لفحص شرط إضافي، وليست بديلاً مباشراً.'},
+  {diff:'medium',text:'اختر الكود الذي يطبع "Excellent" إذا كانت الدرجة score تساوي 100:',choices:['if (score = 100) {\n  console.log("Excellent");\n}','if (score == 100) {\n  console.log("Excellent");\n}','if (score == 100) then {\n  console.log("Excellent");\n}','if score == 100 {\n  console.log("Excellent");\n}'],expl:'الكود الصحيح:\n\nif (score == 100) {\n  console.log("Excellent");\n}\n\nنستخدم == للمقارنة بين الأقواس.\nالخيار الأول خطأ لأنه استخدم = (تعيين) بدلاً من == (مقارنة).\nلا نستخدم then في JavaScript.'},
+  {diff:'medium',text:'ما هو الكود الذي يطبع "Cold" إذا كانت الحرارة temp أقل من 10؟',choices:['if (temp > 10) {\n  console.log("Cold");\n}','if (temp <= 10) {\n  console.log("Cold");\n}','if (temp < 10) {\n  console.log("Cold");\n}','if (temp == 10) {\n  console.log("Cold");\n}'],expl:'الكود الصحيح:\n\nif (temp < 10) {\n  console.log("Cold");\n}\n\nعلامة < تعني "أقل من" وهي المناسبة هنا.\n<= تعني "أقل من أو يساوي" وهي مختلفة.\n> تعني "أكبر من" (عكس المطلوب).'},
+  {diff:'medium',text:'الكود الصحيح لطباعة "Even" إذا كان الرقم x لا يساوي 5 هو:',choices:['if (x != 5) {\n  console.log("Even");\n}','if (x == 5) {\n  console.log("Even");\n}','if (x <> 5) {\n  console.log("Even");\n}','if (x not 5) {\n  console.log("Even");\n}'],expl:'الكود الصحيح:\n\nif (x != 5) {\n  console.log("Even");\n}\n\n!= هو عامل "عدم التساوي" في JavaScript ويُكتب بهذا الشكل تحديداً.\n<> و not ليستا صيغاً صحيحة في JavaScript.'},
+  {diff:'medium',text:'أي كود يطبق قاعدة: "إذا كانت الدرجة 50 أو أكثر اطبع ناجح، غير ذلك اطبع راسب"؟',choices:['if (grade > 50) {\n  console.log("Pass");\n} else {\n  console.log("Fail");\n}','if (grade >= 50) {\n  console.log("Pass");\n} else {\n  console.log("Fail");\n}','if (grade == 50) {\n  console.log("Pass");\n} else {\n  console.log("Fail");\n}','if (grade >= 50) {\n  console.log("Pass");\n}'],expl:'الكود الصحيح:\n\nif (grade >= 50) {\n  console.log("Pass");\n} else {\n  console.log("Fail");\n}\n\n>= تعني "أكبر من أو يساوي" وهي الصحيحة لأن الدرجة 50 نفسها يجب أن تعتبر ناجحة.\nالخيار الأول خطأ لأن > تستبعد 50.\nالخيار الرابع لا يوجد له else.'},
+  {diff:'medium',text:'ما هو الكود الصحيح الذي يطبع "Gold" إذا كان points يساوي 100، ويطبع "Silver" إذا كان points يساوي 50؟',choices:['if (points == 100) {\n  console.log("Gold");\n} else {\n  console.log("Silver");\n}','if (points == 100) {\n  console.log("Gold");\n}\nif (points == 50) {\n  console.log("Silver");\n}','if (points == 100) {\n  console.log("Gold");\n} else if (points == 50) {\n  console.log("Silver");\n}','if (points == 100) {\n  console.log("Gold");\n} else (points == 50) {\n  console.log("Silver");\n}'],expl:'الكود الصحيح:\n\nif (points == 100) {\n  console.log("Gold");\n} else if (points == 50) {\n  console.log("Silver");\n}\n\nelse if هي الصيغة الصحيحة لفحص شرط ثاني مرتبط بالأول.\nالخيار الأول خطأ لأن else ستُنفذ لأي قيمة غير 100.\nالخيار الرابع خطأ لأن else لا تأخذ شرطاً مباشرة.'},
+  {diff:'medium',text:'الكود التالي ماذا سيطبع؟\n\nlet x = 5;\nif (x > 10) {\n  console.log("A");\n} else {\n  console.log("B");\n}',choices:['A','B','لن يطبع شيء','خطأ في الكود'],expl:'قيمة x هي 5، والشرط x > 10 غير محقق (5 ليس أكبر من 10)، لذلك يتم تنفيذ كتلة else ويطبع "B".'},
+  {diff:'medium',text:'اختر الكود الذي يستخدم "أقل من أو يساوي":',choices:['x <== y','x <= y','x =< y','x < y'],expl:'<= هي العامل الصحيح في JavaScript بترتيب: علامة الأصغر ثم علامة التساوي.\n\n<== و =< ليستا صيغاً صحيحتين.'},
+  {diff:'medium',text:'أي كود يطبع "Positive" إذا كان الرقم n أكبر من صفر؟',choices:['if (n > 0) {\n  console.log("Positive");\n}','if (n < 0) {\n  console.log("Positive");\n}','if (n == 0) {\n  console.log("Positive");\n}','if (n >= 0) {\n  console.log("Positive");\n}'],expl:'الكود الصحيح:\n\nif (n > 0) {\n  console.log("Positive");\n}\n\n> تعني "أكبر من" وهي المناسبة.\n>= تعني "أكبر من أو يساوي" وهي مختلفة لأنها تتضمن الصفر نفسه.'},
+  {diff:'medium',text:'الترتيب الصحيح عند استخدام شروط متعددة هو:',choices:['if ثم else ثم else if','else ثم else if ثم if','if ثم else if ثم else','else if ثم if ثم else'],expl:'الترتيب الصحيح دائماً هو:\n\nif (الشرط الأول)\nelse if (شرط إضافي)\nelse (البديل النهائي)\n\nلا يمكن البدء بـ else أو else if.'},
+  {diff:'medium',text:'ماذا سيطبع هذا الكود؟\n\nlet age = 15;\nif (age >= 18) {\n  console.log("Adult");\n}',choices:['Adult','لن يطبع شيء','خطأ برمجي','undefined'],expl:'age تساوي 15 والشرط age >= 18 غير محقق، ولا يوجد else، لذلك لن يُنفذ أي كود ولن يُطبع شيء.\n\nليس هناك خطأ برمجي، الكود صحيح لكن الشرط لم يتحقق.'},
+  {diff:'hard',text:'أي كود سيطبع "Reward: steak" بناءً على المثال الموجود في الفصل 21؟',choices:['let science = 100;\nif (science == 100) {\n  console.log("Reward: steak");\n}','let science = 100;\nif science == 100 {\n  console.log("Reward: steak");\n}','let science = 80;\nif (science == 100) {\n  console.log("Reward: steak");\n}','let science = 100;\nif (science = 100) {\n  console.log("Reward: steak");\n}'],expl:'الكود الأول صحيح:\n\nlet science = 100;\nif (science == 100) {\n  console.log("Reward: steak");\n}\n\nالخيار الثاني: الشرط ليس بين أقواس.\nالخيار الثالث: القيمة 80 لا تساوي 100.\nالخيار الرابع: استخدم = (تعيين) وليس == (مقارنة).'},
+  {diff:'hard',text:'إذا كان let speed = 120; أي كود سيعطي النتيجة "Over Speed" فقط إذا كانت السرعة أكبر من 100؟',choices:['if (speed < 100) {\n  console.log("Over Speed");\n}','if (speed == 100) {\n  console.log("Over Speed");\n}','if (speed > 100) {\n  console.log("Over Speed");\n}','if (speed >= 120) {\n  console.log("Over Speed");\n}'],expl:'الكود الأدق:\n\nif (speed > 100) {\n  console.log("Over Speed");\n}\n\nلأنه يتحقق من "أكبر من 100" بغض النظر عن القيمة.\n>= 120 تعمل مع 120 لكنها لا تعمل مع 110 رغم أنها أكبر من 100.'},
+{
+  diff: 'hard',
+  text: 'ما هو الكود البرمجي الذي يطبع "Hot" إذا كانت الحرارة أكبر من 30، ويطبع "Fine" إذا كانت بين 20 و30، ويطبع "Cold" غير ذلك؟',
+  choices: [
+    'if (t > 30) {\n  console.log("Hot");\n} else {\n  console.log("Fine");\n}',
+    'if (t > 30) {\n  console.log("Hot");\n} else if (t >= 20) {\n  console.log("Fine");\n} else {\n  console.log("Cold");\n}',
+    'if (t > 30) {\n  console.log("Hot");\n}\nif (t > 20) {\n  console.log("Fine");\n} else {\n  console.log("Cold");\n}',
+    'if (t > 30) {\n  console.log("Hot");\n} else (t >= 20) {\n  console.log("Fine");\n} else {\n  console.log("Cold");\n}'
+  ],
+  expl: 'الكود الثاني صحيح:\n\nif (t > 30) {\n  console.log("Hot");\n} else if (t >= 20) {\n  console.log("Fine");\n} else {\n  console.log("Cold");\n}\n\nيفحص أولاً > 30، ثم إذا لم يتحقق يفحص >= 20 (بما يشمل 20-30)، وأخيراً else للحالات المتبقية (أقل من 20).\nملاحظة: الدالة الصحيحة هي console.log وليس log.'
+},
+  {diff:'hard',text:'لتصحيح الكود التالي ليطبع "Match":\n\nif (x = 10) {\n  console.log("Match");\n}',choices:['نغير x = 10 إلى x == 10','نغير { } إلى ( )','نغير if إلى else','الكود صحيح ولا يحتاج تعديل'],expl:'المشكلة هي استخدام = (تعيين/assignment) بدلاً من == (مقارنة/comparison).\n\nالكود بعد التصحيح:\n\nif (x == 10) {\n  console.log("Match");\n}\n\nعلامة = المفردة تُعين القيمة 10 لـ x وستُعتبر القيمة truthy دائماً.'},
+  {diff:'hard',text:'ماذا يطبع الكود التالي؟\n\nlet money = 10;\nif (money > 20) {\n  console.log("Rich");\n} else if (money > 5) {\n  console.log("Medium");\n} else {\n  console.log("Poor");\n}',choices:['Rich','Medium','Poor','خطأ برمجي'],expl:'money = 10:\n\nالشرط الأول (money > 20) غير محقق.\nالشرط الثاني (money > 5) محقق لأن 10 أكبر من 5.\nفيتم طباعة "Medium" ولا يتم فحص else النهائي.'}
+];
+
+/* ====================================================================
+   بيانات الأسئلة — النسخة الإنجليزية
+==================================================================== */
+var QUESTIONS_EN = [
+  {diff:'easy',text:'Which code declares a variable named degree with a value of 90?',choices:['let degree == 90','let degree = 90','degree = 90','let degree : 90'],expl:'The correct way to declare a variable in JavaScript using let is:\n\nlet degree = 90;\n\nWe use a single equals sign (=) for assignment, not == or :.'},
+  {diff:'easy',text:'What is the correct code to print "Hello" in the Console?',choices:['print("Hello")','console.log("Hello");','log.console("Hello")','write("Hello")'],expl:'The correct JavaScript code to print text in the Console is:\n\nconsole.log("Hello");\n\nprint() and write() are not valid JavaScript functions.'},
+  {diff:'easy',text:'What is the correct syntax for an if statement?',choices:['if {condition} (process)','if condition {process}','if (condition) {\n  process\n}','if (condition) [process]'],expl:'The correct if statement syntax in JavaScript is:\n\nif (condition) {\n  process\n}\n\nThe condition goes inside parentheses () and the code block inside curly braces {}.'},
+  {diff:'easy',text:'Which operator is used to compare two values (equals to) in a condition?',choices:['=','==','===','!='],expl:'The == operator compares two values for equality (loose equality).\n\n= is for assignment\n=== is for strict equality (value and type)\n!= means not equal'},
+  {diff:'easy',text:'To execute code when the if condition is NOT met, we use:',choices:['else','else if','if not','stop'],expl:'else is used directly after if to execute alternative code when the condition is false.\n\nelse if is used to check an additional condition, not as a direct alternative.'},
+  {diff:'medium',text:'Choose the code that prints "Excellent" if score is 100:',choices:['if (score = 100) {\n  console.log("Excellent");\n}','if (score == 100) {\n  console.log("Excellent");\n}','if (score == 100) then {\n  console.log("Excellent");\n}','if score == 100 {\n  console.log("Excellent");\n}'],expl:'The correct code:\n\nif (score == 100) {\n  console.log("Excellent");\n}\n\nWe use == for comparison inside the parentheses.\nOption 1 is wrong because it uses = (assignment) instead of == (comparison).\nJavaScript does not use the "then" keyword.'},
+  {diff:'medium',text:'Which code prints "Cold" if temp is less than 10?',choices:['if (temp > 10) {\n  console.log("Cold");\n}','if (temp <= 10) {\n  console.log("Cold");\n}','if (temp < 10) {\n  console.log("Cold");\n}','if (temp == 10) {\n  console.log("Cold");\n}'],expl:'The correct code:\n\nif (temp < 10) {\n  console.log("Cold");\n}\n\nThe < operator means "less than" which is what we need.\n<= means "less than or equal to" which is different.\n> means "greater than" (the opposite).'},
+  {diff:'medium',text:'The correct code to print "Even" if x is NOT equal to 5 is:',choices:['if (x != 5) {\n  console.log("Even");\n}','if (x == 5) {\n  console.log("Even");\n}','if (x <> 5) {\n  console.log("Even");\n}','if (x not 5) {\n  console.log("Even");\n}'],expl:'The correct code:\n\nif (x != 5) {\n  console.log("Even");\n}\n\n!= is the "not equal" operator in JavaScript and must be written exactly this way.\n<> and "not" are not valid JavaScript comparison operators.'},
+  {diff:'medium',text:'Which code applies: "If grade is 50 or more print Pass, otherwise print Fail"?',choices:['if (grade > 50) {\n  console.log("Pass");\n} else {\n  console.log("Fail");\n}','if (grade >= 50) {\n  console.log("Pass");\n} else {\n  console.log("Fail");\n}','if (grade == 50) {\n  console.log("Pass");\n} else {\n  console.log("Fail");\n}','if (grade >= 50) {\n  console.log("Pass");\n}'],expl:'The correct code:\n\nif (grade >= 50) {\n  console.log("Pass");\n} else {\n  console.log("Fail");\n}\n\n>= means "greater than or equal to" because 50 itself should be considered passing.\nOption 1 is wrong because > excludes 50 itself.\nOption 4 has no else block.'},
+  {diff:'medium',text:'Which code correctly prints "Gold" if points is 100, and "Silver" if points is 50?',choices:['if (points == 100) {\n  console.log("Gold");\n} else {\n  console.log("Silver");\n}','if (points == 100) {\n  console.log("Gold");\n}\nif (points == 50) {\n  console.log("Silver");\n}','if (points == 100) {\n  console.log("Gold");\n} else if (points == 50) {\n  console.log("Silver");\n}','if (points == 100) {\n  console.log("Gold");\n} else (points == 50) {\n  console.log("Silver");\n}'],expl:'The correct code:\n\nif (points == 100) {\n  console.log("Gold");\n} else if (points == 50) {\n  console.log("Silver");\n}\n\nelse if is the correct syntax to check a second condition linked to the first.\nOption 1 is wrong because else would execute for any value other than 100.\nOption 4 is wrong because else cannot take a condition directly.'},
+  {diff:'medium',text:'What will this code print?\n\nlet x = 5;\nif (x > 10) {\n  console.log("A");\n} else {\n  console.log("B");\n}',choices:['A','B','Nothing','Error'],expl:'x is 5, and the condition x > 10 is false (5 is not greater than 10), so the else block executes and prints "B".'},
+  {diff:'medium',text:'Choose the code that uses "Less than or equal to":',choices:['x <== y','x <= y','x =< y','x < y'],expl:'<= is the correct operator in JavaScript: the less-than sign followed by the equals sign.\n\n<== and =< are not valid JavaScript operators.'},
+  {diff:'medium',text:'Which code prints "Positive" if number n is greater than zero?',choices:['if (n > 0) {\n  console.log("Positive");\n}','if (n < 0) {\n  console.log("Positive");\n}','if (n == 0) {\n  console.log("Positive");\n}','if (n >= 0) {\n  console.log("Positive");\n}'],expl:'The correct code:\n\nif (n > 0) {\n  console.log("Positive");\n}\n\n> means "greater than" which is exactly what we need.\n>= means "greater than or equal to" which is different because it includes zero itself.'},
+  {diff:'medium',text:'The correct order when using multiple conditions is:',choices:['if then else then else if','else then else if then if','if then else if then else','else if then if then else'],expl:'The correct order is always:\n\nif (first condition)\nelse if (additional condition)\nelse (final fallback)\n\nYou cannot start with else or else if.'},
+  {diff:'medium',text:'What will this code print?\n\nlet age = 15;\nif (age >= 18) {\n  console.log("Adult");\n}',choices:['Adult','Nothing','Syntax Error','undefined'],expl:'age is 15 and the condition age >= 18 is false, and there is no else block, so no code executes and nothing is printed.\n\nThere is no syntax error — the code is valid but the condition simply wasn\'t met.'},
+  {diff:'hard',text:'Which code prints "Reward: steak" based on the example in Chapter 21?',choices:['let science = 100;\nif (science == 100) {\n  console.log("Reward: steak");\n}','let science = 100;\nif science == 100 {\n  console.log("Reward: steak");\n}','let science = 80;\nif (science == 100) {\n  console.log("Reward: steak");\n}','let science = 100;\nif (science = 100) {\n  console.log("Reward: steak");\n}'],expl:'Option 1 is correct:\n\nlet science = 100;\nif (science == 100) {\n  console.log("Reward: steak");\n}\n\nOption 2: the condition isn\'t in parentheses.\nOption 3: 80 does not equal 100.\nOption 4: uses = (assignment) not == (comparison).'},
+  {diff:'hard',text:'If let speed = 120;, which code results in "Over Speed" only if speed is above 100?',choices:['if (speed < 100) {\n  console.log("Over Speed");\n}','if (speed == 100) {\n  console.log("Over Speed");\n}','if (speed > 100) {\n  console.log("Over Speed");\n}','if (speed >= 120) {\n  console.log("Over Speed");\n}'],expl:'The most accurate code:\n\nif (speed > 100) {\n  console.log("Over Speed");\n}\n\nBecause it checks "greater than 100" regardless of the exact value.\n>= 120 works for 120 but fails for 110, which is still above 100.'},
+{
+  diff: 'hard',
+  text: 'What code prints "Hot" if temp > 30, "Fine" if between 20-30, and "Cold" otherwise?',
+  choices: [
+    'if (t > 30) {\n  console.log("Hot");\n} else {\n  console.log("Fine");\n}',
+    'if (t > 30) {\n  console.log("Hot");\n} else if (t >= 20) {\n  console.log("Fine");\n} else {\n  console.log("Cold");\n}',
+    'if (t > 30) {\n  console.log("Hot");\n}\nif (t > 20) {\n  console.log("Fine");\n} else {\n  console.log("Cold");\n}',
+    'if (t > 30) {\n  console.log("Hot");\n} else (t >= 20) {\n  console.log("Fine");\n} else {\n  console.log("Cold");\n}'
+  ],
+  expl: 'Option 2 is correct:\n\nif (t > 30) {\n  console.log("Hot");\n} else if (t >= 20) {\n  console.log("Fine");\n} else {\n  console.log("Cold");\n}\n\nIt first checks > 30, then if false checks >= 20 (covering 20-30), and finally else for remaining cases (below 20).\nNote: the correct function is console.log, not log.'
+},
+  {diff:'hard',text:'To fix this code to print "Match":\n\nif (x = 10) {\n  console.log("Match");\n}',choices:['Change x = 10 to x == 10','Change { } to ( )','Change if to else','The code is already correct'],expl:'The problem is using = (assignment) instead of == (comparison).\n\nThe fixed code:\n\nif (x == 10) {\n  console.log("Match");\n}\n\nA single = assigns the value 10 to x and is always truthy, so it won\'t work as a proper comparison.'},
+  {diff:'hard',text:'What does this code print?\n\nlet money = 10;\nif (money > 20) {\n  console.log("Rich");\n} else if (money > 5) {\n  console.log("Medium");\n} else {\n  console.log("Poor");\n}',choices:['Rich','Medium','Poor','Error'],expl:'money = 10:\n\nThe first condition (money > 20) is false.\nThe second condition (money > 5) is true because 10 is greater than 5.\nSo "Medium" is printed and the final else is skipped.'}
+];
+
+/* ====================================================================
+   نصوص الواجهة حسب اللغة
+==================================================================== */
+var UI = {
+ar:{
+  dir:'rtl',bodyClass:'',
+  loaderText:'جاري التحميل...',
+  exBrandName:'منصة الامتحانات',
+  exBrandSub:'JavaScript',
+  mapTitle:'خريطة الأسئلة',
+  diffEasy:'سهل',diffMedium:'متوسط',diffHard:'صعب',
+  flagOn:'علّم للمراجعة',flagOff:'تم التعليم ✓',
+  prevLabel:'السابق',nextLabel:'التالي',finishLabel:'إنهاء الامتحان',
+  qFrom:'من',
+  pwTitle:'أدخل كلمة المرور',
+  pwSubtitle:'كلمة المرور مطلوبة للدخول إلى الامتحان',
+  pwPlaceholder:'أدخل كلمة المرور',
+  pwSubmit:'دخول',
+  pwBack:'رجوع لاختيار اللغة',
+  pwError:'كلمة المرور غير صحيحة، حاول مرة أخرى',
+  mReadyTitle:'هل أنت مستعد؟',
+  mReadyBody:'لديك <strong>20 سؤال</strong> و<strong>40 دقيقة</strong> للإجابة.<br/>5 أسئلة سهلة + 10 متوسطة + 5 صعبة.<br/>تأكد من مكانك الهادئ وابدأ!',
+  mReadyCancel:'تراجع',mReadyStart:'ابدأ الآن 🚀',
+  mFinishTitle:'هل أنت متأكد من الإنهاء؟',
+  mFinishBody:'سيتم إنهاء الامتحان فوراً وعرض نتيجتك.',
+  mFinishCancel:'تراجع',mFinishOk:'نعم، إنهاء',
+  mWarnTitle:'أسئلة بدون إجابة',
+  mWarnBody:function(n){return 'لا يزال هناك <strong>'+n+'</strong> سؤال بدون إجابة.<br/>يجب الإجابة على جميع الأسئلة قبل الإنهاء.';},
+  mWarnOk:'حسناً، سأكمل',
+  mTimeupTitle:'انتهى الوقت!',
+  mTimeupBody:'انتهى وقت الامتحان (40 دقيقة). سيتم عرض نتيجتك الآن.',
+  mTimeupOk:'عرض النتيجة',
+  resultPass:'أحسنت! لقد اجتزت الامتحان 🎉',
+  resultFail:'للأسف لم تجتز الامتحان 😔',
+  resultPassSub:'ممتاز! أثبتت فهمك الجيد لمبادئ JavaScript.',
+  resultFailSub:'تحتاج إلى مراجعة المادة والمحاولة مرة أخرى. لا تستسلم!',
+  scoreLabel:'النسبة',
+  statCorrect:'إجابات صحيحة',statWrong:'إجابات خاطئة',statTotal:'المجموع',
+  reviewTitle:'مراجعة الإجابات',
+  qNum:function(i){return 'السؤال '+i;},
+  badgeCorrect:'الإجابة الصحيحة',badgeWrong:'إجابتك الخاطئة',badgeYours:'إجابتك الصحيحة ✓',
+  explLabel:'الشرح:',
+  retryLabel:'إعادة المحاولة'
+},
+en:{
+  dir:'ltr',bodyClass:'lang-en',
+  loaderText:'Loading...',
+  exBrandName:'Exam Platform',
+  exBrandSub:'JavaScript',
+  mapTitle:'Question Map',
+  diffEasy:'Easy',diffMedium:'Medium',diffHard:'Hard',
+  flagOn:'Flag for review',flagOff:'Flagged ✓',
+  prevLabel:'Previous',nextLabel:'Next',finishLabel:'Finish Exam',
+  qFrom:'of',
+  pwTitle:'Enter Password',
+  pwSubtitle:'A password is required to access the exam',
+  pwPlaceholder:'Enter password',
+  pwSubmit:'Enter',
+  pwBack:'Back to language selection',
+  pwError:'Incorrect password, please try again',
+  mReadyTitle:'Are you ready?',
+  mReadyBody:'You have <strong>20 questions</strong> and <strong>40 minutes</strong>.<br/>5 Easy + 10 Medium + 5 Hard questions.<br/>Find a quiet place and begin!',
+  mReadyCancel:'Cancel',mReadyStart:'Start Now! 🚀',
+  mFinishTitle:'Are you sure you want to finish?',
+  mFinishBody:'The exam will end immediately and your results will be displayed.',
+  mFinishCancel:'Cancel',mFinishOk:'Yes, Finish',
+  mWarnTitle:'Unanswered Questions',
+  mWarnBody:function(n){return 'There are still <strong>'+n+'</strong> unanswered question(s).<br/>Please answer all questions before finishing.';},
+  mWarnOk:'OK, I will continue',
+  mTimeupTitle:"Time's Up!",
+  mTimeupBody:'Your 40-minute exam time has ended. Your results will now be displayed.',
+  mTimeupOk:'View Results',
+  resultPass:'Congratulations! You Passed! 🎉',
+  resultFail:"Unfortunately, You Didn't Pass 😔",
+  resultPassSub:'Excellent! You demonstrated a solid understanding of JavaScript basics.',
+  resultFailSub:'You need to review the material and try again. Don\'t give up!',
+  scoreLabel:'Score',
+  statCorrect:'Correct',statWrong:'Wrong',statTotal:'Total',
+  reviewTitle:'Answer Review',
+  qNum:function(i){return 'Question '+i;},
+  badgeCorrect:'Correct Answer',badgeWrong:'Your Wrong Answer',badgeYours:'Your Correct Answer ✓',
+  explLabel:'Explanation:',
+  retryLabel:'Try Again'
+}
+};
+
+/* ====================================================================
+   حالة التطبيق
+==================================================================== */
+var lang = 'ar';
+var questions = [];
+var current = 0;
+var userAnswers = [];
+var flagged = [];
+var timerSecs = 40 * 60;
+var timerID = null;
+var pwAttempts = 0;
+
+/* ====================================================================
+   أدوات مساعدة
+==================================================================== */
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function showPage(id){document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});$(id).classList.add('active');window.scrollTo(0,0)}
+function openModal(id){$(id).classList.add('open')}
+function closeModal(id){$(id).classList.remove('open')}
+var LETTERS=['A','B','C','D'];
+
+/* ====================================================================
+   كلمة المرور
+==================================================================== */
+function showPassword(l) {
+  lang = l;
+  var u = UI[l];
+  document.documentElement.setAttribute('dir', u.dir);
+  document.body.className = u.bodyClass;
+  if (u.dir === 'ltr') {
+    $('pw-back-icon').className = 'fas fa-arrow-left';
+  } else {
+    $('pw-back-icon').className = 'fas fa-arrow-right';
+  }
+  $('pw-title').textContent = u.pwTitle;
+  $('pw-subtitle').textContent = u.pwSubtitle;
+  $('pw-input').placeholder = u.pwPlaceholder;
+  $('pw-submit-label').textContent = u.pwSubmit;
+  $('pw-back-label').textContent = u.pwBack;
+  $('pw-error').textContent = '';
+  $('pw-error').classList.remove('show');
+  $('pw-input').classList.remove('wrong');
+  $('pw-input').value = '';
+  pwAttempts = 0;
+  $('lang-section').style.display = 'none';
+  $('pw-section').classList.add('show');
+  setTimeout(function(){ $('pw-input').focus(); }, 100);
+}
+
+function backToLang() {
+  $('pw-section').classList.remove('show');
+  $('lang-section').style.display = 'block';
+  $('pw-input').value = '';
+  $('pw-error').classList.remove('show');
+  $('pw-input').classList.remove('wrong');
+  document.documentElement.setAttribute('dir', 'rtl');
+  document.body.className = '';
+}
+
+function togglePwVisibility() {
+  var inp = $('pw-input');
+  var ico = $('pw-toggle').querySelector('i');
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    ico.className = 'fas fa-eye-slash';
+  } else {
+    inp.type = 'password';
+    ico.className = 'fas fa-eye';
+  }
+}
+
+function checkPassword() {
+  var val = $('pw-input').value;
+  var u = UI[lang];
+  var encoded;
+  try { encoded = btoa(val); } catch(e) { encoded = ''; }
+  if (_k.includes(encoded)) {
+    $('m-ready-title').textContent = u.mReadyTitle;
+    $('m-ready-body').innerHTML = u.mReadyBody;
+    $('m-ready-cancel').textContent = u.mReadyCancel;
+    $('m-ready-start').textContent = u.mReadyStart;
+    openModal('modal-ready');
+  } else {
+    pwAttempts++;
+    $('pw-input').classList.add('wrong');
+    $('pw-error').textContent = u.pwError;
+    $('pw-error').classList.add('show');
+    setTimeout(function(){ $('pw-input').classList.remove('wrong'); }, 500);
+    $('pw-input').select();
+    $('pw-input').focus();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  $('pw-input').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') checkPassword();
+  });
+});
+
+/* ====================================================================
+   بدء الامتحان
+==================================================================== */
+function startExam() {
+  closeModal('modal-ready');
+  var u = UI[lang];
+  questions = (lang === 'ar') ? QUESTIONS_AR : QUESTIONS_EN;
+  userAnswers = new Array(questions.length).fill(0);
+  flagged = new Array(questions.length).fill(false);
+  current = 0;
+  timerSecs = 40 * 60;
+
+  document.documentElement.setAttribute('dir', u.dir);
+  document.documentElement.setAttribute('lang', lang);
+  document.body.className = u.bodyClass;
+
+  if (u.dir === 'ltr') {
+    $('prev-icon').className = 'fas fa-arrow-left';
+    $('next-icon').className = 'fas fa-arrow-right';
+  } else {
+    $('prev-icon').className = 'fas fa-arrow-right';
+    $('next-icon').className = 'fas fa-arrow-left';
+  }
+
+  $('ex-brand-name').textContent = u.exBrandName;
+  $('ex-brand-sub').textContent = u.exBrandSub;
+  $('map-title').textContent = u.mapTitle;
+  $('prev-label').textContent = u.prevLabel;
+  $('next-label').textContent = u.nextLabel;
+  $('finish-label').textContent = u.finishLabel;
+  $('retry-label').textContent = u.retryLabel;
+  $('m-finish-title').textContent = u.mFinishTitle;
+  $('m-finish-body').textContent = u.mFinishBody;
+  $('m-finish-cancel').textContent = u.mFinishCancel;
+  $('m-finish-ok').textContent = u.mFinishOk;
+  $('m-warn-title').textContent = u.mWarnTitle;
+  $('m-warn-ok').textContent = u.mWarnOk;
+  $('m-timeup-title').textContent = u.mTimeupTitle;
+  $('m-timeup-body').textContent = u.mTimeupBody;
+  $('m-timeup-ok').textContent = u.mTimeupOk;
+
+  buildMap();
+  renderQuestion();
+  startTimer();
+  showPage('exam-page');
+}
+
+/* ====================================================================
+   المؤقت
+==================================================================== */
+function startTimer(){
+  clearInterval(timerID);
+  updateTimerDisplay();
+  timerID=setInterval(function(){
+    timerSecs--;
+    updateTimerDisplay();
+    if(timerSecs<=0){clearInterval(timerID);openModal('modal-timeup')}
+    else if(timerSecs<=300){$('timer-wrap').classList.add('urgent')}
+  },1000);
+}
+function updateTimerDisplay(){
+  var m=Math.floor(timerSecs/60).toString().padStart(2,'0');
+  var s=(timerSecs%60).toString().padStart(2,'0');
+  $('timer-display').textContent=m+':'+s;
+}
+
+/* ====================================================================
+   خريطة الأسئلة
+==================================================================== */
+function buildMap(){
+  var g=$('q-map');g.innerHTML='';
+  questions.forEach(function(_,i){
+    var d=document.createElement('div');
+    d.className='q-dot';d.id='dot-'+i;d.textContent=i+1;
+    d.onclick=function(){current=i;renderQuestion()};
+    g.appendChild(d);
+  });
+  updateMap();
+}
+function updateMap(){
+  var answered=userAnswers.filter(function(a){return a>0}).length;
+  $('progress-bar').style.width=((answered/questions.length)*100)+'%';
+  questions.forEach(function(_,i){
+    var d=$('dot-'+i);d.className='q-dot';
+    if(i===current)d.classList.add('active');
+    else if(flagged[i])d.classList.add('flagged');
+    else if(userAnswers[i])d.classList.add('answered');
+  });
+}
+
+/* ====================================================================
+   عرض السؤال
+==================================================================== */
+function renderQuestion(){
+  var u=UI[lang],q=questions[current],n=questions.length;
+  $('q-counter').innerHTML='<span>'+(current+1)+'</span> '+u.qFrom+' '+n;
+  var de=$('q-diff');
+  if(q.diff==='easy'){de.className='q-difficulty diff-easy';de.innerHTML='<i class="fas fa-star"></i> '+u.diffEasy}
+  else if(q.diff==='medium'){de.className='q-difficulty diff-medium';de.innerHTML='<i class="fas fa-fire"></i> '+u.diffMedium}
+  else{de.className='q-difficulty diff-hard';de.innerHTML='<i class="fas fa-bolt"></i> '+u.diffHard}
+  $('q-text').textContent=q.text;
+  $('flag-btn').className=flagged[current]?'flag-btn flagged':'flag-btn';
+  $('flag-label').textContent=flagged[current]?u.flagOff:u.flagOn;
+  var ce=$('choices');ce.innerHTML='';
+  q.choices.forEach(function(c,i){
+    var div=document.createElement('div');
+    div.className='choice'+(userAnswers[current]===i+1?' selected':'');
+    div.onclick=function(){selectAnswer(i+1)};
+    div.innerHTML='<div class="choice-letter">'+LETTERS[i]+'</div><div class="choice-text">'+esc(c)+'</div>';
+    ce.appendChild(div);
+  });
+  $('prev-btn').disabled=current===0;
+  var isLast=current===n-1;
+  $('next-btn').style.display=isLast?'none':'flex';
+  $('finish-btn').style.display=isLast?'flex':'none';
+  updateMap();
+}
+
+/* ====================================================================
+   التفاعلات
+==================================================================== */
+function selectAnswer(c){userAnswers[current]=c;renderQuestion()}
+function navigate(dir){var n=current+dir;if(n>=0&&n<questions.length){current=n;renderQuestion()}}
+function toggleFlag(){
+  flagged[current]=!flagged[current];
+  var u=UI[lang];
+  $('flag-btn').className=flagged[current]?'flag-btn flagged':'flag-btn';
+  $('flag-label').textContent=flagged[current]?u.flagOff:u.flagOn;
+  updateMap();
+}
+
+/* ====================================================================
+   إنهاء وتسليم الامتحان
+==================================================================== */
+function openFinishModal(){
+  var u=UI[lang];
+  var unanswered=userAnswers.filter(function(a){return a===0}).length;
+  if(unanswered>0){$('m-warn-body').innerHTML=u.mWarnBody(unanswered);openModal('modal-warn')}
+  else{openModal('modal-finish')}
+}
+function submitExam(){
+  clearInterval(timerID);
+  closeModal('modal-finish');
+  closeModal('modal-timeup');
+  buildResults();
+  showPage('result-page');
+}
+
+/* ====================================================================
+   بناء صفحة النتائج
+==================================================================== */
+function buildResults(){
+  var u=UI[lang],total=questions.length,correct=0;
+  for(var i=0;i<total;i++){if(userAnswers[i]===ANSWERS[i])correct++}
+  var wrong=total-correct,pct=Math.round((correct/total)*100),pass=pct>=60;
+
+  $('result-header').innerHTML=
+    '<div class="result-emoji">'+(pass?'&#127942;':'&#128218;')+'</div>'+
+    '<div class="result-score-ring '+(pass?'pass':'fail')+'">'+
+      '<div class="score-pct" style="color:'+(pass?'var(--success)':'var(--danger)')+'">'+pct+'%</div>'+
+      '<div class="score-label">'+u.scoreLabel+'</div>'+
+    '</div>'+
+    '<div class="result-verdict '+(pass?'pass':'fail')+'">'+(pass?u.resultPass:u.resultFail)+'</div>'+
+    '<p style="color:var(--text-muted);font-size:.9rem;margin-top:8px">'+(pass?u.resultPassSub:u.resultFailSub)+'</p>'+
+    '<div class="result-stats">'+
+      '<div class="stat-item"><div class="stat-val green">'+correct+'</div><div class="stat-lbl">'+u.statCorrect+'</div></div>'+
+      '<div class="stat-item"><div class="stat-val red">'+wrong+'</div><div class="stat-lbl">'+u.statWrong+'</div></div>'+
+      '<div class="stat-item"><div class="stat-val">'+total+'</div><div class="stat-lbl">'+u.statTotal+'</div></div>'+
+    '</div>';
+
+  var rev=$('review-section');
+  rev.innerHTML='<div class="review-title"><i class="fas fa-list-check" style="color:var(--accent)"></i> '+u.reviewTitle+'</div>';
+
+  questions.forEach(function(q,i){
+    var ua=userAnswers[i],ca=ANSWERS[i],ok=ua===ca;
+    var yourTxt=ua>0?esc(q.choices[ua-1]):'—';
+    var corrTxt=esc(q.choices[ca-1]);
+    var card=document.createElement('div');
+    card.className='review-card '+(ok?'correct':'wrong');
+    var inner='<div class="review-q-num">'+u.qNum(i+1)+'</div>';
+    inner+='<div class="review-q-text">'+esc(q.text)+'</div>';
+    if(ok){
+      inner+='<div class="answer-row"><span class="answer-badge badge-yours">'+u.badgeYours+'</span><span class="answer-code">'+yourTxt+'</span></div>';
+    }else{
+      inner+='<div class="answer-row"><span class="answer-badge badge-wrong">'+u.badgeWrong+'</span><span class="answer-code">'+yourTxt+'</span></div>';
+      inner+='<div class="answer-row"><span class="answer-badge badge-correct">'+u.badgeCorrect+'</span><span class="answer-code">'+corrTxt+'</span></div>';
+      inner+='<div class="explanation"><i class="fas fa-lightbulb"></i> <strong>'+u.explLabel+'</strong> '+esc(q.expl)+'</div>';
+    }
+    card.innerHTML=inner;
+    rev.appendChild(card);
+  });
+}
+
+/* ====================================================================
+   إعادة المحاولة
+==================================================================== */
+function restartExam(){
+  clearInterval(timerID);
+  $('timer-wrap').classList.remove('urgent');
+  document.documentElement.setAttribute('dir','rtl');
+  document.documentElement.setAttribute('lang','ar');
+  document.body.className='';
+  $('loader-text').textContent='جاري التحميل...';
+  $('pw-section').classList.remove('show');
+  $('lang-section').style.display='block';
+  $('pw-input').value='';
+  $('pw-error').classList.remove('show');
+  $('pw-input').classList.remove('wrong');
+  $('pw-input').type='password';
+  $('pw-toggle').querySelector('i').className='fas fa-eye';
+  showPage('select-page');
+}
+
+/* ====================================================================
+   التهيئة
+==================================================================== */
+window.addEventListener('load',function(){
+  setTimeout(function(){$('loader').classList.add('hide')},800);
+});
+</script>
+</body>
+</html>
+
+<!-- free  -->
